@@ -15,9 +15,11 @@ import Schedule from "@/pages/Schedule";
 import Expenses from "@/pages/Expenses";
 import Competitions from "@/pages/Competitions";
 import Billing from "@/pages/Billing";
+import Settings from "@/pages/Settings";
 import OwnerPortal from "@/pages/OwnerPortal";
 import PaymentSuccess from "@/pages/PaymentSuccess";
 import PaymentCancel from "@/pages/PaymentCancel";
+
 import "@/App.css";
 
 function Protected({ children }) {
@@ -30,7 +32,7 @@ function Protected({ children }) {
 
 function AppRoutes() {
   return (
-    <Routes>
+    <Routes>g
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -48,7 +50,7 @@ function AppRoutes() {
         <Route path="/competitions" element={<Competitions />} />
         <Route path="/billing" element={<Billing />} />
         <Route path="/owner-portal" element={<OwnerPortal />} />
-      <Route path="/settings" element={<Settings />} />
+
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );

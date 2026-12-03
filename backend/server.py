@@ -1,14 +1,16 @@
 from dotenv import load_dotenv
 from pathlib import Path
 ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+load_dotenv(ROOT_DIR / ".env")
+
 
 import os
 import logging
 import hashlib
 import secrets
 from datetime import datetime, timezone, timedelta
-from typing import List, Optional, Literal
+from typing import List
+from typing import Optional,Literal
 from urllib.parse import urlparse
 
 import bcrypt
@@ -25,8 +27,8 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
 # ---------------- Mongo ----------------
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
+mongo_uri=os.environ["MONGO_URL"]
+client = AsyncIOMotorClient(mongo_uri)
 db = client[os.environ['DB_NAME']]
 
 # ---------------- Constants ----------------

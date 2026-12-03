@@ -10,6 +10,8 @@ const managerLinks = [
   { to: "/expenses", label: "Feed & Expenses", icon: Wallet },
   { to: "/competitions", label: "Competitions", icon: Trophy },
   { to: "/billing", label: "Billing", icon: Receipt },
+  { to: "/settings", label: "Settings", icon: Home },
+
 ];
 const ownerLinks = [
   { to: "/owner-portal", label: "My Horses", icon: Home },
@@ -56,7 +58,7 @@ export default function Layout() {
         </div>
       </aside>
       <div className="flex-1 min-w-0">
-        <header className="lg:hidden sticky top-0 z-30 bg-white border-b border-[#E5DEC9] flex items-center justify-between p-4">
+        <header className="sticky top-0 z-30 bg-white border-b border-[#E5DEC9] flex items-center justify-between p-4">
           <button onClick={() => setOpen(!open)} className="p-2"><Menu size={20} /></button>
           <div className="font-serif-display text-lg">Stable Hub</div>
           <div className="w-8" />
