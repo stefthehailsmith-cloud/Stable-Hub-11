@@ -22,7 +22,7 @@ export default function Dashboard() {
         <div className="flex gap-2">
           <Link to="/horses" data-testid="dash-add-horse" className="btn-primary inline-flex items-center gap-2"><Plus size={16}/>New horse</Link>
           <Link to="/schedule" className="btn-ghost">Log care event</Link>
-        </div>
+       <Link to="/settings">Settings</Link> </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">

@@ -13,13 +13,14 @@ export default function Settings() {
   const [country, setCountry] = useState("South Africa");
   const [currency, setCurrency] = useState("ZAR");
   const [saved, setSaved] = useState(false);
-
+const [logo, setLogo] = useState("");
   function saveSettings(event) {
     event.preventDefault();
 
     localStorage.setItem(
       "stableHubSettings",
-      JSON.stringify({ yardName, country, currency })
+      JSON.stringify({ yardName, country, currency, logo })
+
     );
 
     setSaved(true);
@@ -91,7 +92,21 @@ export default function Settings() {
             ))}
           </select>
         </div>
-
+<div>
+  <label>Yard Logo</label>
+  <input
+    type="file"
+    accept="image/*"
+    onChange={(e) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setLogo(reader.result);
+        setSaved(false);
+      };
+      reader.readAsDataURL(e.target.files[0]);
+    }}
+  />
+</div>
         <button
           type="submit"
           className="rounded bg-green-700 px-5 py-3 font-medium text-white"
