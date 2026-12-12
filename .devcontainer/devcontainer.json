@@ -1,0 +1,20 @@
+{
+  "name": "Stable Hub",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "postCreateCommand": "python3 -m venv .venv && .venv/bin/python -m pip install -r backend/requirements.txt && yarn --cwd frontend install --frozen-lockfile",
+  "postStartCommand": "bash .devcontainer/start-services.sh",
+  "forwardPorts": [3000, 8000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Stable Hub frontend",
+      "visibility": "private"
+    },
+    "8000": {
+      "label": "Stable Hub backend",
+      "visibility": "private"
+    }
+  },
+  "otherPortsAttributes": {
+    "visibility": "private"
+  }
+}
