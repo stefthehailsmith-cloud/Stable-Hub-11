@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, errMsg } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
 const HORSE_IMG = "https://images.unsplash.com/photo-1746566841253-44181b0a042c?crop=entropy&cs=srgb&fm=jpg&h=400&w=600";
 
 export default function Horses() {
+  const { currencySymbol } = useAuth();
   const [horses, setHorses] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: "", breed: "", color: "", passport_id: "", ueln: "", owner_name: "", lease_status: "Owned", stable_wing: "", monthly_livery: 0 });
@@ -64,7 +66,7 @@ export default function Horses() {
                 </div>
                 <div className="mt-1 flex items-center justify-between">
                   <span className="text-xs text-stone-500">Livery</span>
-                  <span className="font-mono-nums text-sm text-[#1b4332]">${(h.monthly_livery || 0).toFixed(0)}/mo</span>
+                  <span className="font-mono-nums text-sm text-[#1b4332]">{currencySymbol}{(h.monthly_livery || 0).toFixed(0)}/mo</span>
                 </div>
                 <div className="mt-4 flex gap-2">
                   <Link to={`/horses/${h.id}`} className="btn-ghost flex-1 text-center text-sm">Open</Link>
@@ -93,7 +95,7 @@ export default function Horses() {
                   <option>Owned</option><option>Full Lease</option><option>Part Lease</option><option>Full Board</option>
                 </select>
               </Field>
-              <Field label="Monthly livery ($)"><input data-testid="horse-form-livery" type="number" min="0" step="1" className="input" value={form.monthly_livery} onChange={set("monthly_livery")}/></Field>
+              <Field label={`Monthly livery (${currencySymbol})`}><input data-testid="horse-form-livery" type="number" min="0" step="1" className="input" value={form.monthly_livery} onChange={set("monthly_livery")}/></Field>
             </div>
             <div className="mt-6 flex justify-end gap-3">
               <button type="button" onClick={()=>setShowModal(false)} className="btn-ghost">Cancel</button>

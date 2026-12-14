@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api, errMsg } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { ArrowLeft, Syringe, Hammer, Stethoscope, Activity } from "lucide-react";
 
@@ -14,6 +15,7 @@ const CATS = [
 
 export default function HorseDetail() {
   const { id } = useParams();
+  const { currencySymbol } = useAuth();
   const [horse, setHorse] = useState(null);
   const [events, setEvents] = useState([]);
   const [feed, setFeed] = useState(null);
@@ -61,7 +63,7 @@ export default function HorseDetail() {
               <Info label="Stable wing" value={horse.stable_wing || "—"} />
               <Info label="Passport ID" value={horse.passport_id || "—"} mono />
               <Info label="UELN" value={horse.ueln || "—"} mono />
-              <Info label="Monthly livery" value={`$${(horse.monthly_livery||0).toFixed(0)}`} mono />
+              <Info label="Monthly livery" value={`${currencySymbol}${(horse.monthly_livery||0).toFixed(0)}`} mono />
             </div>
           </div>
         </div>
@@ -88,7 +90,7 @@ export default function HorseDetail() {
                   </div>
                   <div className="text-right">
                     <div className="font-mono-nums text-sm">{ev.date?.slice(0,10)}</div>
-                    <div className="font-mono-nums text-xs text-[#1b4332]">${(ev.cost||0).toFixed(0)}</div>
+                    <div className="font-mono-nums text-xs text-[#1b4332]">{currencySymbol}{(ev.cost||0).toFixed(0)}</div>
                   </div>
                 </li>
               ))}
@@ -131,7 +133,7 @@ export default function HorseDetail() {
           </div>
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div><label className="overline">Supplements</label><input className="input mt-1" value={feedForm.supplements||""} onChange={e=>setFeedForm({...feedForm,supplements:e.target.value})}/></div>
-            <div><label className="overline">Daily cost ($)</label><input type="number" step="0.5" className="input mt-1 font-mono-nums" value={feedForm.daily_cost||0} onChange={e=>setFeedForm({...feedForm,daily_cost:e.target.value})}/></div>
+            <div><label className="overline">Daily cost ({currencySymbol})</label><input type="number" step="0.5" className="input mt-1 font-mono-nums" value={feedForm.daily_cost||0} onChange={e=>setFeedForm({...feedForm,daily_cost:e.target.value})}/></div>
           </div>
           <div className="mt-6 flex justify-end"><button data-testid="feed-save" onClick={saveFeed} className="btn-primary">Save plan</button></div>
         </div>

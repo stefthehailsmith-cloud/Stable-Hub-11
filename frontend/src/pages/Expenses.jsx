@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { api, errMsg } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
 const CATS = ["Hay","Bedding","Feed","Vet","Utilities","Farrier","Other"];
 
 export default function Expenses() {
+  const { currencySymbol } = useAuth();
   const [items, setItems] = useState([]);
   const [horses, setHorses] = useState([]);
   const [showForm, setShowForm] = useState(false);
@@ -44,12 +46,12 @@ export default function Expenses() {
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-6">
         <div className="paper-card p-4 col-span-2 md:col-span-1 lg:col-span-2">
           <div className="overline">Total</div>
-          <div className="font-mono-nums text-3xl text-[#2a1106] mt-2">${total.toFixed(0)}</div>
+          <div className="font-mono-nums text-3xl text-[#2a1106] mt-2">{currencySymbol}{total.toFixed(0)}</div>
         </div>
         {byCat.map(({c,t}) => (
           <div key={c} className="paper-card p-4">
             <div className="overline">{c}</div>
-            <div className="font-mono-nums text-lg text-[#8c4921] mt-2">${t.toFixed(0)}</div>
+            <div className="font-mono-nums text-lg text-[#8c4921] mt-2">{currencySymbol}{t.toFixed(0)}</div>
           </div>
         ))}
       </div>
@@ -67,7 +69,7 @@ export default function Expenses() {
                   <td className="font-medium text-[#2a1106]">{i.description}</td>
                   <td>{horses.find(h=>h.id===i.horse_id)?.name || "—"}</td>
                   <td>{i.billable_to_owner ? <span className="badge badge-ok">Owner</span> : <span className="badge badge-alert">Yard</span>}</td>
-                  <td className="font-mono-nums text-right">${(i.amount||0).toFixed(2)}</td>
+                  <td className="font-mono-nums text-right">{currencySymbol}{(i.amount||0).toFixed(2)}</td>
                   <td><button data-testid={`exp-del-${i.id}`} onClick={()=>del(i.id)} className="text-[#BC4749]"><Trash2 size={16}/></button></td>
                 </tr>
               ))}
@@ -85,7 +87,7 @@ export default function Expenses() {
               <div><label className="overline">Category</label><select data-testid="exp-form-cat" className="input mt-1" value={form.category} onChange={set("category")}>{CATS.map(c=><option key={c}>{c}</option>)}</select></div>
               <div className="md:col-span-2"><label className="overline">Description</label><input required data-testid="exp-form-desc" className="input mt-1" value={form.description} onChange={set("description")}/></div>
               <div><label className="overline">Horse (optional)</label><select className="input mt-1" value={form.horse_id} onChange={set("horse_id")}><option value="">Yard-wide</option>{horses.map(h=><option key={h.id} value={h.id}>{h.name}</option>)}</select></div>
-              <div><label className="overline">Amount ($)</label><input required data-testid="exp-form-amount" type="number" step="0.01" className="input mt-1 font-mono-nums" value={form.amount} onChange={set("amount")}/></div>
+              <div><label className="overline">Amount ({currencySymbol})</label><input required data-testid="exp-form-amount" type="number" step="0.01" className="input mt-1 font-mono-nums" value={form.amount} onChange={set("amount")}/></div>
               <label className="md:col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={form.billable_to_owner} onChange={e=>setForm({...form,billable_to_owner:e.target.checked})}/>Bill through to owner</label>
             </div>
             <div className="mt-6 flex justify-end gap-3">

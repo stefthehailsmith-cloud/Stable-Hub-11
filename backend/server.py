@@ -7,6 +7,8 @@ load_dotenv(ROOT_DIR / ".env")
 import os
 import logging
 import hashlib
+import base64
+import binascii
 import secrets
 from datetime import datetime, timezone, timedelta
 from typing import List
@@ -214,6 +216,45 @@ async def logout(response: Response, user: dict = Depends(get_current_user)):
 @api.get("/auth/me")
 async def me(user: dict = Depends(get_current_user)):
     return {"id": user["id"], "email": user["email"], "name": user["name"], "role": user["role"]}
+
+class YardSettingsIn(BaseModel):
+    yard_name: str = Field(min_length=1, max_length=120)
+    country: str = Field(min_length=1, max_length=100)
+    currency: str = Field(min_length=3, max_length=3)
+    logo: Optional[str] = Field(default="", max_length=7_000_000)
+
+DEFAULT_YARD_SETTINGS = {
+    "yard_name": "Aloe Ridge Equestrian Centre",
+    "country": "South Africa",
+    "currency": "ZAR",
+    "logo": "",
+}
+MAX_LOGO_SIZE = 5 * 1024 * 1024
+ALLOWED_LOGO_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+
+@api.get("/settings")
+async def get_settings(user: dict = Depends(get_current_user)):
+    settings = {**DEFAULT_YARD_SETTINGS, **user.get("settings", {})}
+    return settings
+
+@api.put("/settings")
+async def update_settings(settings: YardSettingsIn, user: dict = Depends(get_current_user)):
+    values = settings.model_dump()
+    logo = values["logo"] or ""
+    if logo:
+        try:
+            header, encoded_image = logo.split(",", 1)
+            mime_type = header.removeprefix("data:").removesuffix(";base64")
+            if header != f"data:{mime_type};base64" or mime_type not in ALLOWED_LOGO_TYPES:
+                raise ValueError("Unsupported image type")
+            image_data = base64.b64decode(encoded_image, validate=True)
+            if not image_data or len(image_data) > MAX_LOGO_SIZE:
+                raise ValueError("Image is too large")
+        except (ValueError, binascii.Error):
+            raise HTTPException(400, "Logo must be a supported image up to 5 MB")
+    values["logo"] = logo
+    await db.users.update_one({"_id": ObjectId(user["id"])}, {"$set": {"settings": values}})
+    return values
 
 @api.post("/auth/refresh")
 async def refresh(request: Request, response: Response):

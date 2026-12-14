@@ -32,7 +32,7 @@ function Protected({ children }) {
 
 function AppRoutes() {
   return (
-    <Routes>g
+    <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />

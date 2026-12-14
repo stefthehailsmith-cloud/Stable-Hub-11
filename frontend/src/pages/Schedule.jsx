@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { api, errMsg } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
 const CATS = ["Vaccination","Farrier","Dental","Physio"];
 
 export default function Schedule() {
+  const { currencySymbol } = useAuth();
   const [events, setEvents] = useState([]);
   const [horses, setHorses] = useState([]);
   const [filter, setFilter] = useState("All");
@@ -65,7 +67,7 @@ export default function Schedule() {
                   <td>{horseName(e.horse_id)}</td>
                   <td>{e.practitioner || "—"}</td>
                   <td className="font-mono-nums">{e.next_due || "—"}</td>
-                  <td className="font-mono-nums">${(e.cost||0).toFixed(0)}</td>
+                  <td className="font-mono-nums">{currencySymbol}{(e.cost||0).toFixed(0)}</td>
                   <td>{e.billable_to_owner ? <span className="badge badge-ok">Owner</span> : <span className="badge badge-alert">Yard</span>}</td>
                   <td><button data-testid={`care-del-${e.id}`} onClick={()=>del(e.id)} className="text-[#BC4749] p-1"><Trash2 size={16}/></button></td>
                 </tr>
@@ -89,7 +91,7 @@ export default function Schedule() {
               <div><label className="overline">Date</label><input required data-testid="care-form-date" type="date" className="input mt-1" value={form.date} onChange={set("date")}/></div>
               <div><label className="overline">Next due</label><input type="date" className="input mt-1" value={form.next_due} onChange={set("next_due")}/></div>
               <div><label className="overline">Practitioner</label><input className="input mt-1" value={form.practitioner} onChange={set("practitioner")}/></div>
-              <div><label className="overline">Cost ($)</label><input data-testid="care-form-cost" type="number" step="1" className="input mt-1 font-mono-nums" value={form.cost} onChange={set("cost")}/></div>
+              <div><label className="overline">Cost ({currencySymbol})</label><input data-testid="care-form-cost" type="number" step="1" className="input mt-1 font-mono-nums" value={form.cost} onChange={set("cost")}/></div>
               <div className="md:col-span-2"><label className="overline">Notes</label><textarea className="input mt-1 resize-none h-20" value={form.notes} onChange={set("notes")}/></div>
               <label className="md:col-span-2 flex items-center gap-2 text-sm text-stone-700">
                 <input type="checkbox" checked={form.billable_to_owner} onChange={e=>setForm({...form,billable_to_owner:e.target.checked})}/>

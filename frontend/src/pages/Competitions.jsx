@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { api, errMsg } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Plus, Trash2, Trophy } from "lucide-react";
 
 export default function Competitions() {
+  const { currencySymbol } = useAuth();
   const [items, setItems] = useState([]);
   const [horses, setHorses] = useState([]);
   const [showForm, setShowForm] = useState(false);
@@ -44,7 +46,7 @@ export default function Competitions() {
                 <div className="flex justify-between"><span className="text-stone-500">Horse</span><span className="text-[#2a1106]">{horses.find(h=>h.id===c.horse_id)?.name||"—"}</span></div>
                 <div className="flex justify-between"><span className="text-stone-500">Class</span><span>{c.class_name||"—"}</span></div>
                 <div className="flex justify-between"><span className="text-stone-500">Rider</span><span>{c.rider||"—"}</span></div>
-                <div className="flex justify-between"><span className="text-stone-500">Entry fee</span><span className="font-mono-nums">${(c.entry_fee||0).toFixed(0)}</span></div>
+                <div className="flex justify-between"><span className="text-stone-500">Entry fee</span><span className="font-mono-nums">{currencySymbol}{(c.entry_fee||0).toFixed(0)}</span></div>
                 <div className="flex justify-between"><span className="text-stone-500">Placing</span><span className="font-medium">{c.placing || <span className="text-stone-400">—</span>}</span></div>
               </div>
             </div>
@@ -63,7 +65,7 @@ export default function Competitions() {
               <div><label className="overline">Discipline</label><select className="input mt-1" value={form.discipline} onChange={set("discipline")}><option>Show Jumping</option><option>Dressage</option><option>Eventing</option><option>Endurance</option><option>Western</option></select></div>
               <div><label className="overline">Class</label><input className="input mt-1" value={form.class_name} onChange={set("class_name")}/></div>
               <div><label className="overline">Rider</label><input className="input mt-1" value={form.rider} onChange={set("rider")}/></div>
-              <div><label className="overline">Entry fee ($)</label><input type="number" step="1" className="input mt-1 font-mono-nums" value={form.entry_fee} onChange={set("entry_fee")}/></div>
+              <div><label className="overline">Entry fee ({currencySymbol})</label><input type="number" step="1" className="input mt-1 font-mono-nums" value={form.entry_fee} onChange={set("entry_fee")}/></div>
               <div><label className="overline">Placing</label><input className="input mt-1" placeholder="e.g. 1st, Clear round" value={form.placing} onChange={set("placing")}/></div>
               <div className="md:col-span-2"><label className="overline">Notes</label><textarea className="input mt-1 resize-none h-20" value={form.notes} onChange={set("notes")}/></div>
             </div>

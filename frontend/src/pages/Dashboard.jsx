@@ -7,7 +7,7 @@ import { Bell, Home as HomeIcon, Syringe, Hammer, Stethoscope, Activity, Trendin
 const catIcon = { Vaccination: Syringe, Farrier: Hammer, Dental: Stethoscope, Physio: Activity };
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, currencySymbol } = useAuth();
   const [d, setD] = useState(null);
   useEffect(() => { api.get("/dashboard/summary").then(r => setD(r.data)); }, []);
   if (!d) return <div className="p-10 font-serif-display text-[#8c4921]">Loading yard…</div>;
@@ -28,8 +28,8 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         <StatCard icon={HomeIcon} label="Horses on yard" value={d.horse_count} accent="#4a2410" testid="stat-horse-count" />
         <StatCard icon={Bell} label="Care due (30d)" value={d.upcoming_care.length} accent="#B07D34" testid="stat-upcoming" />
-        <StatCard icon={TrendingUp} label="Monthly livery" value={`$${d.monthly_livery_income.toFixed(0)}`} accent="#1b4332" testid="stat-livery" />
-        <StatCard icon={Wallet} label="Yard fee (subscription)" value={`$${d.yard_monthly_fee.toFixed(2)}`} accent="#8c4921" testid="stat-yardfee" />
+        <StatCard icon={TrendingUp} label="Monthly livery" value={`${currencySymbol}${d.monthly_livery_income.toFixed(0)}`} accent="#1b4332" testid="stat-livery" />
+        <StatCard icon={Wallet} label="Yard fee (subscription)" value={`${currencySymbol}${d.yard_monthly_fee.toFixed(2)}`} accent="#8c4921" testid="stat-yardfee" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -82,7 +82,7 @@ export default function Dashboard() {
           <div>
             <div className="overline">Yard subscription</div>
             <h3 className="font-serif-display text-2xl text-[#2a1106] mt-1">{d.horse_count} × 75
-            /horse = <span className="font-mono-nums">${d.yard_monthly_fee.toFixed(2)}</span>/mo</h3>
+            /horse = <span className="font-mono-nums">{currencySymbol}{d.yard_monthly_fee.toFixed(2)}</span>/mo</h3>
             <p className="text-sm text-stone-500 mt-1">{d.subscription.active ? "Latest payment: Active" : "No active subscription yet."}</p>
           </div>
           <Link to="/billing" data-testid="dash-manage-sub" className="btn-secondary">Manage subscription</Link>
