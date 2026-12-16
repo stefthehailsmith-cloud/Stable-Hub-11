@@ -24,11 +24,20 @@ export default function Layout() {
   const navigate = useNavigate();
   const links = user?.role === "owner" ? ownerLinks : managerLinks;
 
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
+
   const doLogout = async () => { await logout(); navigate("/login"); };
 
   return (
     <div className="min-h-screen flex bg-[#FAF7F2]">
-      <aside className={`${open ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 fixed lg:static z-40 h-screen w-72 bg-white border-r border-[#E5DEC9] flex flex-col transition-transform duration-200`}>
+      <aside id="mobile-navigation" className={`${open ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 fixed lg:static z-40 h-screen w-72 bg-white border-r border-[#E5DEC9] flex flex-col transition-transform duration-200`}>
         <div className="p-6 border-b border-[#E5DEC9]">
           <Link to="/dashboard" className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-[#4a2410] flex items-center justify-center text-[#D4A373] font-serif-display text-xl">H</div>
@@ -40,7 +49,7 @@ export default function Layout() {
         </div>
         <nav className="flex-1 p-4 space-y-1">
           {links.map((l) => (
-            <NavLink key={l.to} to={l.to} data-testid={`nav-${l.to.slice(1)}`} className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}>
+            <NavLink key={l.to} to={l.to} data-testid={`nav-${l.to.slice(1)}`} onClick={() => setOpen(false)} className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}>
               <l.icon size={18} />
               <span>{l.label}</span>
             </NavLink>
@@ -57,9 +66,12 @@ export default function Layout() {
           </button>
         </div>
       </aside>
+      {open && <button type="button" aria-label="Close navigation menu" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-black/30 lg:hidden" />}
       <div className="flex-1 min-w-0">
         <header className="sticky top-0 z-30 bg-white border-b border-[#E5DEC9] flex items-center justify-between p-4">
-          <button onClick={() => setOpen(!open)} className="p-2"><Menu size={20} /></button>
+          <button type="button" aria-label={open ? "Close navigation menu" : "Open navigation menu"} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)} className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md text-[#2a1106] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c4921]">
+            <Menu size={22} aria-hidden="true" />
+          </button>
           <div className="font-serif-display text-lg">Stable Hub</div>
           <div className="w-8" />
         </header>
