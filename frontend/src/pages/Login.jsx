@@ -6,7 +6,7 @@ import { toast } from "sonner";
 export default function Login() {
   const { login, errMsg } = useAuth();
   const nav = useNavigate();
-  const [email, setEmail] = useState("");
+  const[email, setEmail] = useState(localStorage.getItem("stableHubEmail") || ""); 
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -14,7 +14,7 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     try {
-      const u = await login(email, password);
+    const u = await login(email, password); localStorage.setItem("stableHubEmail", email);
       toast.success(`Welcome back, ${u.name}`);
       nav(u.role === "owner" ? "/owner-portal" : "/dashboard");
     } catch (err) {

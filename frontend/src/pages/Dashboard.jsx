@@ -16,6 +16,7 @@ export default function Dashboard() {
     <div className="p-6 lg:p-10 max-w-7xl mx-auto">
       <div className="flex flex-col lg:flex-row justify-between lg:items-end gap-4 mb-8">
         <div>
+        
           <div className="overline">Yard log · {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</div>
           <h1 className="font-serif-display text-4xl lg:text-5xl text-[#2a1106] mt-2">Good day, {user?.name?.split(" ")[0]}.</h1>
         </div>
